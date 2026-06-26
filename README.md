@@ -1,28 +1,18 @@
-# BlockRegen
+# BlockRegen - BTS (Beyond the Seas Edition)
 
-BlockRegen is a Spigot plugin that allows you to create regenerative ore nodes like you see in RPG MMOs.
+This is a customized version of the BlockRegen Spigot plugin, specifically modified for the **Beyond the Seas** Minecraft server.
 
-You can download the latest version [here](https://github.com/Wertik/BlockRegen/releases/latest).
+## Key Modifications
 
-Read through the [wiki](https://github.com/Wertik/BlockRegen/wiki) to get started with the plugin.
+* **Legacy MMOItems Support**: Backported and adapted to be compatible with MMOItems v4.7.3 (Minecraft 1.12.2) by removing modern MythicLib integrations and leveraging legacy NBT tag lookups.
+* **Robust Crop Regrowth (Minecraft 1.12.2)**:
+  * Replaced unstable class-based crop state checks with direct metadata retrieval (`block.getData()`), ensuring stable matching of fully grown wheat/carrots/potatoes/beetroots.
+  * Added mandatory Spigot `state.update(true)` calls to ensure crop age (e.g., reverting to seeds) and block orientations are correctly persisted in the world.
+* **Java 8 Targeting**: Configured to compile and target Java 8 runtimes.
 
-Watch a video about how this plugin works [here](https://www.youtube.com/watch?v=fiMwm317oaA&ab_channel=SoulStriker).
+---
 
-## Supported versions
+## Original Wiki & Documentation
 
-``1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.20, 1.21, 26.1``
-
-This plugin runs on Java 8.
-
-## Development
-
-If you wish to contribute or develop a fork of the plugin for yourself, you're more than welcome to.
-Be sure to open a PR if you implement anything that could be meaningful for others using the plugin!
-
-In order to install local dependencies distributed with the source, run `mvn initialize`. \
-This is done because there's no public repository to take the latest dependencies from.
-
-## Discord server
-
-Report any issues or suggest features primarily on [discord](https://discord.gg/ZCxMca5).
+For general setup and configuration options, please refer to the [original BlockRegen wiki](https://github.com/Wertik/BlockRegen/wiki).
 

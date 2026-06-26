@@ -22,7 +22,7 @@ import java.util.function.Function;
 @Log
 public enum Message {
 
-    PREFIX("Prefix", "&6[&3BlockRegen&6] &r"),
+    PREFIX("Prefix", "&3&lBe&b&lyo&f&lnd &f&lthe &2&lBl&a&loc&f&lk&r "),
 
     UPDATE("Update", "\n&7A new update was found!\n" +
             "&7Current version: &c%version%\n" +
