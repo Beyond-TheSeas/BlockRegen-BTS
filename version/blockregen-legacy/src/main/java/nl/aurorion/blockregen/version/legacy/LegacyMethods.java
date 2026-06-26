@@ -77,7 +77,9 @@ public class LegacyMethods implements Methods {
         // Quick and dirty fix for XMaterial being wrong.
         if (xMaterial == XMaterial.WHEAT) {
             block.setType(Material.CROPS, false);
-            block.getState().setData(new MaterialData(xMaterial.parseMaterial(), xMaterial.getData()));
+            BlockState state = block.getState();
+            state.setData(new MaterialData(Material.CROPS, xMaterial.getData()));
+            state.update(true);
             return;
         }
 
@@ -102,7 +104,8 @@ public class LegacyMethods implements Methods {
             dataValue = data.getData();
         }
 
-        XMaterial xMaterial = XMaterial.matchXMaterial(String.format("%s:%d", block.getType().toString(), dataValue)).orElse(null);
+        XMaterial xMaterial = XMaterial.matchXMaterial(String.format("%s:%d", block.getType().toString(), dataValue))
+                .orElseGet(() -> XMaterial.matchXMaterial(block.getType().toString()).orElse(null));
         log.fine(() -> String.format("Parsed material %s:%d into %s", state.getType(), dataValue, xMaterial));
         return xMaterial;
     }

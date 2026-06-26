@@ -1,12 +1,8 @@
 package nl.aurorion.blockregen.compatibility.provider;
 
-import io.lumine.mythic.lib.api.item.NBTItem;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;
-import net.Indyuce.mmoitems.api.block.CustomBlock;
-import net.Indyuce.mmoitems.api.item.build.ItemStackBuilder;
-import net.Indyuce.mmoitems.api.item.mmoitem.MMOItem;
-import net.Indyuce.mmoitems.api.player.PlayerData;
+import net.Indyuce.mmoitems.version.nms.NMSHandler;
 import nl.aurorion.blockregen.BlockRegenPlugin;
 import nl.aurorion.blockregen.Context;
 import nl.aurorion.blockregen.ParseException;
@@ -20,11 +16,11 @@ import nl.aurorion.blockregen.util.Text;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,37 +37,35 @@ public class MMOItemsProvider extends CompatibilityProvider implements ItemProvi
 
     @Override
     public void onLoad() {
-        // Register conditions provider.
-        // https://docs.phoenixdevt.fr/mmoitems/api/main.html#checking-if-an-itemstack-is-from-mi
         for (String prefix : getPrefixes()) {
             plugin.getPresetManager().getConditions().addProvider(prefix + "/tool", ((key, node) -> {
-                final MMOItem item = getMMOItem((String) node);
-
-                if (item == null) {
-                    throw new ParseException("Invalid MMOItems item '" + node + "'.", true);
+                String input = (String) node;
+                Matcher matcher = ITEM_PATTERN.matcher(input);
+                if (!matcher.matches()) {
+                    throw new ParseException("Invalid MMOItem format '" + input + "'. Use 'TYPE:ID'.", true);
                 }
+                String requiredType = matcher.group(1).toUpperCase();
+                String requiredId = matcher.group(2).toUpperCase();
 
                 return Condition.of((ctx) -> {
                     ItemStack tool = (ItemStack) ctx.mustVar("tool");
-                    NBTItem nbtItem = NBTItem.get(tool);
+                    NMSHandler nms = MMOItems.plugin.getNMS();
 
-                    if (nbtItem == null) {
+                    if (tool == null || nms == null) {
                         return false;
                     }
 
-                    if (!nbtItem.hasType() || !nbtItem.hasTag("MMOITEMS_ITEM_ID")) {
+                    if (!nms.hasTag(tool, "MMOITEMS_ITEM_TYPE") || !nms.hasTag(tool, "MMOITEMS_ITEM_ID")) {
                         return false;
                     }
 
-                    String toolType = nbtItem.getType();
-
-                    if (!toolType.equalsIgnoreCase(item.getType().getName())) {
+                    String toolType = nms.getStringTag(tool, "MMOITEMS_ITEM_TYPE");
+                    if (toolType == null || !toolType.equalsIgnoreCase(requiredType)) {
                         return false;
                     }
 
-                    String toolId = nbtItem.getString("MMOITEMS_ITEM_ID");
-
-                    if (!toolId.equalsIgnoreCase(item.getId())) {
+                    String toolId = nms.getStringTag(tool, "MMOITEMS_ITEM_ID");
+                    if (toolId == null || !toolId.equalsIgnoreCase(requiredId)) {
                         return false;
                     }
 
@@ -81,32 +75,14 @@ public class MMOItemsProvider extends CompatibilityProvider implements ItemProvi
         }
     }
 
-    /**
-     * @throws ParseException If parsing fails.
-     */
     @Override
     public @NotNull BlockRegenMaterial parseMaterial(@NotNull String input) {
-        int id;
-        try {
-            id = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            throw new ParseException(String.format("Invalid MMOItem block id: '%s'.", input));
-        }
-
-        CustomBlock customBlock = MMOItems.plugin.getCustomBlocks().getBlock(id);
-
-        if (customBlock == null) {
-            throw new ParseException("Invalid MMOItems block '" + input + "'", true);
-        }
-
-        return new MMOItemsMaterial(id);
+        throw new ParseException("MMOItems custom blocks are not supported on Minecraft 1.12.2.", true);
     }
 
     @Override
     public @Nullable BlockRegenMaterial load(@NotNull Block block) {
-        Optional<CustomBlock> fromBlock = MMOItems.plugin.getCustomBlocks().getFromBlock(block.getBlockData());
-        return fromBlock.map(customBlock -> new MMOItemsMaterial(customBlock.getId())).orElse(null);
-
+        return null;
     }
 
     @Override
@@ -124,46 +100,6 @@ public class MMOItemsProvider extends CompatibilityProvider implements ItemProvi
         final Player player = context.get("player", Player.class);
         final Block block = context.get("block", Block.class);
 
-        final MMOItem mmoItem = getMMOItem(id, player);
-
-        if (mmoItem == null) {
-            return null;
-        }
-
-        ItemStackBuilder itemBuilder = mmoItem.newBuilder();
-        itemBuilder.getLore().setLore(itemBuilder.getLore().getLore().stream()
-                .map(s -> Text.parse(s, player, block))
-                .collect(Collectors.toList()));
-
-        if (itemBuilder.getMeta().hasDisplayName()) {
-            itemBuilder.getMeta().setDisplayName(Text.parse(itemBuilder.getMeta().getDisplayName(), player, block));
-        }
-
-        ItemStack itemStack = itemBuilder.build();
-        if (itemStack != null) {
-            itemStack.setAmount(amount);
-        }
-
-        return itemStack;
-    }
-
-    @Override
-    public @Nullable ItemStack createItem(@NonNull String id, @NonNull Function<String, String> parser, int amount) {
-        // not called unless the other one is unimplemented
-        return null;
-    }
-
-    @Override
-    public boolean exists(@NotNull String id) {
-        return getMMOItem(id) != null;
-    }
-
-    private MMOItem getMMOItem(@NotNull String id) {
-        return getMMOItem(id, null);
-    }
-
-    @Nullable
-    private MMOItem getMMOItem(@NotNull String id, @Nullable Player player) {
         Matcher matcher = ITEM_PATTERN.matcher(id);
 
         if (!matcher.matches()) {
@@ -179,12 +115,48 @@ public class MMOItemsProvider extends CompatibilityProvider implements ItemProvi
 
         String itemId = matcher.group(2).toUpperCase();
 
-        if (player == null) {
-            return MMOItems.plugin.getMMOItem(type, itemId);
+        ItemStack itemStack = MMOItems.getItem(type, itemId);
+
+        if (itemStack == null) {
+            return null;
         }
 
-        PlayerData playerData = MMOItems.plugin.getPlayerDataManager().get(player);
+        itemStack = itemStack.clone();
+        itemStack.setAmount(amount);
 
-        return MMOItems.plugin.getMMOItem(type, itemId, playerData);
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta != null) {
+            if (meta.hasDisplayName()) {
+                meta.setDisplayName(Text.parse(meta.getDisplayName(), player, block));
+            }
+            if (meta.hasLore()) {
+                meta.setLore(meta.getLore().stream()
+                        .map(s -> Text.parse(s, player, block))
+                        .collect(Collectors.toList()));
+            }
+            itemStack.setItemMeta(meta);
+        }
+
+        return itemStack;
+    }
+
+    @Override
+    public @Nullable ItemStack createItem(@NonNull String id, @NonNull Function<String, String> parser, int amount) {
+        return null;
+    }
+
+    @Override
+    public boolean exists(@NotNull String id) {
+        Matcher matcher = ITEM_PATTERN.matcher(id);
+        if (!matcher.matches()) {
+            return false;
+        }
+        String typeName = matcher.group(1).toUpperCase();
+        Type type = MMOItems.plugin.getTypes().get(typeName);
+        if (type == null) {
+            return false;
+        }
+        String itemId = matcher.group(2).toUpperCase();
+        return MMOItems.getItem(type, itemId) != null;
     }
 }

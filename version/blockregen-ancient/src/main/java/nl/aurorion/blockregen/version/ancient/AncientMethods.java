@@ -51,7 +51,8 @@ public class AncientMethods implements Methods {
             dataValue = data.getData();
         }
 
-        XMaterial xMaterial = XMaterial.matchXMaterial(String.format("%s:%d", block.getType().toString(), dataValue)).orElse(null);
+        XMaterial xMaterial = XMaterial.matchXMaterial(String.format("%s:%d", block.getType().toString(), dataValue))
+                .orElseGet(() -> XMaterial.matchXMaterial(block.getType().toString()).orElse(null));
 
         log.fine(() -> String.format("Parsed material %s:%d into %s", state.getType(), dataValue, xMaterial));
 

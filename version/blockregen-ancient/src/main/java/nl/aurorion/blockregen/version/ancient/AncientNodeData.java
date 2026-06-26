@@ -79,10 +79,17 @@ public class AncientNodeData implements NodeData {
             }
         }
 
-        if (data instanceof Crops && this.cropState != null) {
-            Crops crops = (Crops) data;
-            if (crops.getState() != this.cropState) {
-                return false;
+        if (this.cropState != null) {
+            String typeName = block.getType().name();
+            if (typeName.equals("CROPS") || typeName.equals("CARROT") || typeName.equals("POTATO") || typeName.equals("BEETROOT_BLOCK")) {
+                if (block.getData() != (byte) this.cropState.ordinal()) {
+                    return false;
+                }
+            } else if (data instanceof Crops) {
+                Crops crops = (Crops) data;
+                if (crops.getState() != this.cropState) {
+                    return false;
+                }
             }
         }
 
@@ -115,7 +122,13 @@ public class AncientNodeData implements NodeData {
             this.inverted = stairs.isInverted();
         }
 
-        if (data instanceof Crops) {
+        String typeName = block.getType().name();
+        if (typeName.equals("CROPS") || typeName.equals("CARROT") || typeName.equals("POTATO") || typeName.equals("BEETROOT_BLOCK")) {
+            int age = block.getData();
+            if (age >= 0 && age <= 7) {
+                this.cropState = CropState.values()[age];
+            }
+        } else if (data instanceof Crops) {
             Crops crops = (Crops) data;
             this.cropState = crops.getState();
         }
@@ -149,9 +162,14 @@ public class AncientNodeData implements NodeData {
             stairs.setInverted(true);
         }
 
-        if (data instanceof Crops && this.cropState != null) {
-            Crops crops = (Crops) data;
-            crops.setState(cropState);
+        if (this.cropState != null) {
+            String typeName = block.getType().name();
+            if (typeName.equals("CROPS") || typeName.equals("CARROT") || typeName.equals("POTATO") || typeName.equals("BEETROOT_BLOCK")) {
+                data.setData((byte) this.cropState.ordinal());
+            } else if (data instanceof Crops) {
+                Crops crops = (Crops) data;
+                crops.setState(cropState);
+            }
         }
 
         if (this.skull != null) {
@@ -161,6 +179,7 @@ public class AncientNodeData implements NodeData {
         }
 
         state.setData(data);
+        state.update(true);
     }
 
     @Override

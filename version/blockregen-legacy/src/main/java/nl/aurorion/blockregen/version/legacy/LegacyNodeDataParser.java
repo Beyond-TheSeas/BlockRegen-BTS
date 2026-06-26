@@ -12,9 +12,9 @@ import org.bukkit.block.BlockFace;
 public class LegacyNodeDataParser implements NodeDataParser {
 
     private final NodeDataDeserializer<LegacyNodeData> nodeDataDeserializer = new NodeDataDeserializer<LegacyNodeData>()
-            .property("age", (nodeData, value) -> NodeDataDeserializer.tryParseEnum(value, CropState.class))
-            .property("facing", (nodeData, value) -> NodeDataDeserializer.tryParseEnum(value, BlockFace.class))
-            .property("species", (nodeData, value) -> NodeDataDeserializer.tryParseEnum(value, TreeSpecies.class))
+            .property("age", (nodeData, value) -> nodeData.setCropState(NodeDataDeserializer.tryParseEnum(value, CropState.class)))
+            .property("facing", (nodeData, value) -> nodeData.setFacing(NodeDataDeserializer.tryParseEnum(value, BlockFace.class)))
+            .property("species", (nodeData, value) -> nodeData.setTreeSpecies(NodeDataDeserializer.tryParseEnum(value, TreeSpecies.class)))
             .property("inverted", (nodeData, value) -> nodeData.setInverted(Boolean.parseBoolean(value)))
             .property("skull", LegacyNodeData::setSkull);
 
