@@ -6,3 +6,19 @@
 /version/*/target/
 *.up
 .vscode/
+
+# BTS publication
+*.jar
+*.class
+target/
+build/
+.gradle/
+.maven/
+*.log
+hs_err_pid*
+.env
+*.env
+credentials.yml
+credentials.yaml
+secrets.yml
+secrets.yaml

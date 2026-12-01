@@ -184,7 +184,9 @@ public class BlockRegenPluginImpl extends JavaPlugin implements Listener, BlockR
 
         registerListeners();
 
-        Objects.requireNonNull(getCommand("blockregen")).setExecutor(new Commands(this));
+        Commands commands = new Commands(this);
+        Objects.requireNonNull(getCommand("blockregen")).setExecutor(commands);
+        Objects.requireNonNull(getCommand("blockregen")).setTabCompleter(commands);
 
         String ver = getDescription().getVersion();
 

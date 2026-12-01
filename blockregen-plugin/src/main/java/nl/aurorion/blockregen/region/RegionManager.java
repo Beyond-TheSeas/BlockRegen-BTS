@@ -94,6 +94,7 @@ public class RegionManager {
 
     public void load() {
         this.loadedAreas.clear();
+        this.failedRegions.clear();
         plugin.getFiles().getRegions().load();
 
         FileConfiguration regions = plugin.getFiles().getRegions().getFileConfiguration();
@@ -223,26 +224,10 @@ public class RegionManager {
         this.loadedAreas.add(world);
     }
 
-    // Only attempt to reload the presets configured as they could've changed.
-    // Reloading whole regions could lead to the regeneration disabling. Could hurt the builds etc.
-    // -- Changed to preset names for regions, no need to reload, just print a warning when a preset is not loaded.
+    // Reload regions from disk so manual changes to Regions.yml are applied.
     public void reload() {
-
-        for (RegenerationArea area : this.loadedAreas) {
-            Collection<String> presets = area.getPresets();
-
-            // Attach presets
-            for (String presetName : presets) {
-                BlockPreset preset = plugin.getPresetManager().getPreset(presetName);
-
-                if (preset == null) {
-                    log.warning(String.format("Preset %s isn't loaded, but is included in area %s.", presetName, area.getName()));
-                }
-            }
-        }
-
-        this.sort();
-        log.info("Reloaded " + this.loadedAreas.size() + " region(s)...");
+        load();
+        log.info("Reloaded " + this.loadedAreas.size() + " region(s) from disk...");
     }
 
     public void save() {

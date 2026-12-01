@@ -15,6 +15,7 @@ import nl.aurorion.blockregen.preset.FixedNumberValue;
 import nl.aurorion.blockregen.util.Locations;
 import nl.aurorion.blockregen.version.api.NodeData;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.scheduler.BukkitTask;
@@ -157,6 +158,14 @@ public class RegenerationProcess {
 
         BlockRegenPlugin plugin = BlockRegenPluginImpl.getInstance();
 
+        if (!ensureChunkLoaded()) {
+            this.timeLeft = 1000L;
+            this.regenerationTime = System.currentTimeMillis() + timeLeft;
+            startTask();
+            log.warning(() -> "Could not load chunk for " + this + ". Retrying in 1 second.");
+            return;
+        }
+
         // If this block requires a block under it, wait for it to be there,
         // only if there's a running process at the block directly under.
         //
@@ -209,6 +218,27 @@ public class RegenerationProcess {
         });
 
         this.task = null;
+    }
+
+    private boolean ensureChunkLoaded() {
+        if (block == null && !convertLocation()) {
+            return false;
+        }
+
+        World world = block.getWorld();
+        int chunkX = block.getX() >> 4;
+        int chunkZ = block.getZ() >> 4;
+
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+            world.loadChunk(chunkX, chunkZ);
+        }
+
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+            return false;
+        }
+
+        block = world.getBlockAt(block.getX(), block.getY(), block.getZ());
+        return true;
     }
 
     /**

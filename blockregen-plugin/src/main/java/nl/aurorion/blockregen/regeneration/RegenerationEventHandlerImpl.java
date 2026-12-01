@@ -423,9 +423,16 @@ public class RegenerationEventHandlerImpl implements RegenerationEventHandler {
                     }
 
                     if (drop.isApplyFortune()) {
-                        itemStack.setAmount(Items.applyFortune(block.getType(),
-                                plugin.getVersionManager().getMethods().getItemInMainHand(player))
-                                + itemStack.getAmount());
+                        ItemStack tool = plugin.getVersionManager().getMethods().getItemInMainHand(player);
+                        int fortuneLevel = plugin.getCompatibilityManager().getMmoItems().get()
+                                .map(provider -> provider.getFortuneLevel(tool))
+                                .orElse(0);
+
+                        if (fortuneLevel > 0) {
+                            itemStack.setAmount(Items.applyMMOItemsFortune(itemStack.getAmount(), fortuneLevel));
+                        } else {
+                            itemStack.setAmount(Items.applyFortune(block.getType(), tool) + itemStack.getAmount());
+                        }
                     }
 
                     drops.put(itemStack, drop.isDropNaturally());

@@ -61,14 +61,22 @@ public class PlayerListener implements Listener {
 
             if (material instanceof MinecraftMaterial) {
                 MinecraftMaterial minecraftMaterial = (MinecraftMaterial) material;
-                Message.DATA_CHECK.mapAndSend(player, str -> str.replace("%block%", minecraftMaterial.getMaterial().name()));
-                if (minecraftMaterial.getNodeData() != null && !minecraftMaterial.getNodeData().isEmpty()) {
+                String configurationString = minecraftMaterial.getMaterial() == null
+                        ? event.getClickedBlock().getType().name()
+                        : minecraftMaterial.getConfigurationString();
+                Message.DATA_CHECK.mapAndSend(player, str -> str.replace("%block%", configurationString));
+                if (minecraftMaterial.getMaterial() != null
+                        && minecraftMaterial.getNodeData() != null && !minecraftMaterial.getNodeData().isEmpty()) {
                     Message.DATA_CHECK_NODE_DATA.mapAndSend(player,
                             str -> str.replace("%data%", String.format("%s%s", minecraftMaterial.getMaterial().name(), minecraftMaterial.getNodeData().getPrettyString()))
                     );
                 }
             } else {
-                Message.DATA_CHECK.mapAndSend(player, str -> str.replace("%block%", result.getFirst() + ":" + material.getConfigurationString()));
+                String prefix = result.getFirst();
+                String configurationString = prefix == null
+                        ? material.getConfigurationString()
+                        : prefix + ":" + material.getConfigurationString();
+                Message.DATA_CHECK.mapAndSend(player, str -> str.replace("%block%", configurationString));
             }
             return;
         }

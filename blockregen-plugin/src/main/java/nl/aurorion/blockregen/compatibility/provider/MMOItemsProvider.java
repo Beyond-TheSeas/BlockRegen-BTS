@@ -159,4 +159,18 @@ public class MMOItemsProvider extends CompatibilityProvider implements ItemProvi
         String itemId = matcher.group(2).toUpperCase();
         return MMOItems.getItem(type, itemId) != null;
     }
+
+    public int getFortuneLevel(@Nullable ItemStack item) {
+        NMSHandler nms = MMOItems.plugin.getNMS();
+        if (item == null || nms == null || !nms.hasTag(item, "MMOITEMS_ITEM_TYPE")) {
+            return 0;
+        }
+
+        double level = nms.getDoubleTag(item, "MMOITEMS_FORTUNE");
+        if (Double.isNaN(level) || level <= 0) {
+            return 0;
+        }
+
+        return (int) Math.floor(level);
+    }
 }

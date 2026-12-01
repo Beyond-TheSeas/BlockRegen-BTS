@@ -26,6 +26,8 @@
         <lombok.version>1.18.46</lombok.version>
         <project.dependencies.jobs.version>5.2.4.0</project.dependencies.jobs.version>
         <project.dependencies.residence.version>5.1.6.0</project.dependencies.residence.version>
+        <project.dependencies.spigot.version>1.21.11-R0.1-SNAPSHOT</project.dependencies.spigot.version>
+        <project.build.target.suffix></project.build.target.suffix>
     </properties>
 
     <build>
@@ -161,6 +163,12 @@
             <version>24.1.0</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>1.0.0</version>
+            <scope>compile</scope>
+        </dependency>
         <!-- Official XSeries release -->
         <dependency>
             <groupId>com.github.cryptomorin</groupId>
@@ -169,4 +177,22 @@
             <scope>compile</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>legacy-1.12.2</id>
+            <properties>
+                <project.dependencies.spigot.version>1.12.2-R0.1-SNAPSHOT</project.dependencies.spigot.version>
+                <project.build.target.suffix>-1.12.2</project.build.target.suffix>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>net.md-5</groupId>
+                    <artifactId>bungeecord-chat</artifactId>
+                    <version>1.12-20180712.114550-97</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

@@ -10,13 +10,13 @@ import org.bukkit.entity.Item;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Method;
 import java.util.logging.Level;
-import java.util.stream.Collectors;
 
 /**
  * Log information about events.
@@ -75,16 +75,24 @@ public class DebugListener implements Listener {
 
         // BlockDropItemEvent added in 1.13
         if (BukkitVersions.isCurrentAbove("1.13", true)) {
-            this.plugin.getServer().getPluginManager().registerEvent(BlockDropItemEvent.class, this, EventPriority.MONITOR,
+            try {
+                @SuppressWarnings("unchecked")
+                Class<? extends org.bukkit.event.Event> eventClass = (Class<? extends org.bukkit.event.Event>) Class.forName("org.bukkit.event.block.BlockDropItemEvent");
+                this.plugin.getServer().getPluginManager().registerEvent(eventClass, this, EventPriority.MONITOR,
                     (listener, event) -> suppressThrows(() -> {
-                        if (!(event instanceof BlockDropItemEvent)) {
-                            return;
+                        try {
+                            Method getBlockState = event.getClass().getMethod("getBlockState");
+                            Object blockState = getBlockState.invoke(event);
+                            Method getType = blockState.getClass().getMethod("getType");
+                            boolean cancelled = event instanceof Cancellable && ((Cancellable) event).isCancelled();
+                            log.fine(String.format("BlockDropItemEvent: %s, %s", cancelled, getType.invoke(blockState)));
+                        } catch (ReflectiveOperationException e) {
+                            throw new RuntimeException(e);
                         }
-                        BlockDropItemEvent blockDropItemEvent = (BlockDropItemEvent) event;
-                        log.fine(String.format("BlockDropItemEvent: %s, %s [%s]", blockDropItemEvent.isCancelled(), blockDropItemEvent.getBlockState().getType(), blockDropItemEvent.getItems().stream().map(
-                                (i) -> i.getItemStack().getType() + "x" + i.getItemStack().getAmount()
-                        ).collect(Collectors.joining(","))));
                     }), this.plugin);
+            } catch (ClassNotFoundException ignored) {
+                // BlockDropItemEvent is unavailable before Minecraft 1.13.
+            }
         }
     }
 

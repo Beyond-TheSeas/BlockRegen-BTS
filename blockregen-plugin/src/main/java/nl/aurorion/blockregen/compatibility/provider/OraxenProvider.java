@@ -61,11 +61,16 @@ public class OraxenProvider extends CompatibilityProvider implements ItemProvide
 
     @Override
     public @Nullable BlockRegenMaterial load(@NotNull Block block) {
-        Mechanic mechanic = OraxenBlocks.getOraxenBlock(block.getLocation());
-        if (mechanic == null) {
+        try {
+            Mechanic mechanic = (Mechanic) OraxenBlocks.class.getMethod("getOraxenBlock", org.bukkit.Location.class)
+                    .invoke(null, block.getLocation());
+            if (mechanic == null) {
+                return null;
+            }
+            return new OraxenMaterial(mechanic.getItemID());
+        } catch (ReflectiveOperationException e) {
             return null;
         }
-        return new OraxenMaterial(mechanic.getItemID());
     }
 
     @Override

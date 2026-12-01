@@ -14,7 +14,7 @@
     <name>BlockRegen</name>
 
     <build>
-        <finalName>${project.name}-${project.version}</finalName>
+        <finalName>${project.name}-${project.version}${project.build.target.suffix}</finalName>
         <resources>
             <resource>
                 <filtering>true</filtering>
@@ -143,7 +143,7 @@
         <dependency>
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <version>${project.dependencies.spigot.version}</version>
             <scope>provided</scope>
         </dependency>
         <!-- Gson -->

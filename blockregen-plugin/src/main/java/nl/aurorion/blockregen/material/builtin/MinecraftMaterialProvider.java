@@ -10,6 +10,7 @@ import nl.aurorion.blockregen.util.BukkitVersions;
 import nl.aurorion.blockregen.util.Locations;
 import nl.aurorion.blockregen.util.Parsing;
 import nl.aurorion.blockregen.version.api.NodeData;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
@@ -41,7 +42,18 @@ public class MinecraftMaterialProvider implements MaterialProvider {
         }
 
         // On 1.12.2 and below, wheat is not considered a block. Just allow using any materials.
-        XMaterial xMaterial = Parsing.parseMaterial(materialPart, BukkitVersions.isCurrentAbove("1.12.2", false));
+        XMaterial xMaterial;
+        try {
+            xMaterial = Parsing.parseMaterial(materialPart, BukkitVersions.isCurrentAbove("1.12.2", false));
+        } catch (ParseException exception) {
+            Material material = Material.matchMaterial(materialPart);
+            if (material == null) {
+                throw exception;
+            }
+
+            log.fine(String.format("Parsing Bukkit material from '%s'", materialPart));
+            return new BukkitMaterial(material);
+        }
 
         if (loadData) {
             NodeData nodeData = plugin.getVersionManager().getNodeDataParser().parse(String.format("minecraft:%s", input));
@@ -55,7 +67,17 @@ public class MinecraftMaterialProvider implements MaterialProvider {
     public @Nullable BlockRegenMaterial load(@NotNull Block block) {
         log.fine(() -> "Loading MC material from block " + Locations.locationToString(block.getLocation()));
 
-        XMaterial material = plugin.getVersionManager().getMethods().getType(block);
+        XMaterial material;
+        try {
+            material = plugin.getVersionManager().getMethods().getType(block);
+        } catch (IllegalArgumentException exception) {
+            return new BukkitMaterial(block.getType());
+        }
+
+        if (material == null) {
+            log.fine(() -> "Loaded Bukkit material " + block.getType());
+            return new BukkitMaterial(block.getType());
+        }
 
         NodeData nodeData = plugin.getVersionManager().createNodeData();
         nodeData.load(block);

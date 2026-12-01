@@ -78,8 +78,12 @@ public class RegenerationListener implements Listener {
             public void cancelDrops() {
                 // We're dropping the items ourselves.
                 if (BukkitVersions.isCurrentAbove("1.8", false)) {
-                    event.setDropItems(false);
-                    log.fine(() -> "Cancelled BlockDropItemEvent");
+                    try {
+                        BlockBreakEvent.class.getMethod("setDropItems", boolean.class).invoke(event, false);
+                        log.fine(() -> "Cancelled BlockDropItemEvent");
+                    } catch (ReflectiveOperationException ignored) {
+                        // BlockBreakEvent#setDropItems was added after 1.12.2.
+                    }
                 }
 
                 event.setExpToDrop(0);

@@ -19,7 +19,6 @@ softdepend:
   - MythicMobs
   - MMOItems
   - EcoItems
-api-version: "1.13"
 commands:
   blockregen:
     aliases: [ br, bregen, blockr, breg, brg ]

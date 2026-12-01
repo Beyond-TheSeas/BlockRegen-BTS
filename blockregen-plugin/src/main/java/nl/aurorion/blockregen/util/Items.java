@@ -9,6 +9,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Objects;
+import java.util.Random;
 
 @Log
 @UtilityClass
@@ -40,5 +41,22 @@ public class Items {
 
             return quantityDropped(mat) * i;
         } else return quantityDropped(mat);
+    }
+
+    public int applyMMOItemsFortune(int amount, int fortuneLevel) {
+        return applyMMOItemsFortune(amount, fortuneLevel, BlockRegenPluginImpl.getInstance().getRandom());
+    }
+
+    static int applyMMOItemsFortune(int amount, int fortuneLevel, Random random) {
+        if (amount <= 0 || fortuneLevel <= 0) {
+            return amount;
+        }
+
+        double bonus = amount * fortuneLevel * 0.15D;
+        int extra = (int) Math.floor(bonus);
+        if (random.nextDouble() < bonus - extra) {
+            extra++;
+        }
+        return amount + extra;
     }
 }

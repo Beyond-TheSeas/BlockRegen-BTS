@@ -4,6 +4,7 @@ import com.cryptomorin.xseries.XMaterial;
 import dev.lone.itemsadder.api.CustomBlock;
 import lombok.extern.java.Log;
 import nl.aurorion.blockregen.material.BlockRegenMaterial;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 
 @Log
@@ -35,7 +36,13 @@ public class ItemsAdderMaterial implements BlockRegenMaterial {
 
     @Override
     public XMaterial getType() {
-        return XMaterial.matchXMaterial(CustomBlock.getBaseBlockData(this.id).getMaterial());
+        try {
+            Object blockData = CustomBlock.class.getMethod("getBaseBlockData", String.class).invoke(null, this.id);
+            Material material = (Material) blockData.getClass().getMethod("getMaterial").invoke(blockData);
+            return XMaterial.matchXMaterial(material);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException(String.format("Invalid ItemsAdder material: %s", this.id), e);
+        }
     }
 
     @Override

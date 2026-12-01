@@ -14,7 +14,7 @@ Debug-Enabled: false
 
 # Silently fail when an unknown material is encountered instead of throwing an exception.
 #
-# Modded materials are not supported by the plugin. Newly added materials might not yet be.
+# Materials unknown to XMaterial are handled through the Bukkit material API when available.
 # Enabling this will at least shut up all the errors in the console.
 Ignore-Unknown-Materials: false
 

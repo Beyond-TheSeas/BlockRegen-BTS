@@ -496,7 +496,8 @@ public class PresetManager {
 
         if (section.isSet("item-model")) {
             String key = section.getString("item-model");
-            drop.setItemModel(NamespacedKey.fromString(Objects.requireNonNull(key)));
+            String[] parts = Objects.requireNonNull(key).split(":", 2);
+            drop.setItemModel(new NamespacedKey(parts.length == 2 ? parts[0] : "minecraft", parts.length == 2 ? parts[1] : parts[0]));
         }
 
         return drop;

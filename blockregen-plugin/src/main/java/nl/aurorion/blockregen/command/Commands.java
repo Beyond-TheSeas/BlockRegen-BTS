@@ -18,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -27,7 +28,7 @@ import java.util.*;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
-public class Commands implements CommandExecutor {
+public class Commands implements CommandExecutor, TabCompleter {
 
     private static final String HEADER = "&8&m        &r &3BlockRegen &f%version% &8&m        &r\n";
 
@@ -783,6 +784,135 @@ public class Commands implements CommandExecutor {
             }
         }
         return false;
+    }
+
+    @Override
+    public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 1) {
+            return complete(args[0],
+                    "reload", "bypass", "check", "tools", "regions", "region", "regen", "stats", "debug", "discord", "events")
+                    .stream()
+                    .filter(value -> canUse(sender, value))
+                    .collect(Collectors.toList());
+        }
+
+        switch (args[0].toLowerCase()) {
+            case "region":
+                return completeRegion(sender, args);
+            case "regen":
+                return completeRegen(sender, args);
+            case "events":
+                if (args.length == 2) {
+                    return complete(args[1], "activate", "deactivate");
+                }
+                if (args.length == 3 && (args[1].equalsIgnoreCase("activate") || args[1].equalsIgnoreCase("deactivate"))) {
+                    return complete(args[2], plugin.getEventManager().getLoadedEvents().keySet());
+                }
+                break;
+            default:
+                break;
+        }
+
+        return Collections.emptyList();
+    }
+
+    private List<String> completeRegion(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("blockregen.region")) {
+            return Collections.emptyList();
+        }
+
+        if (args.length == 2) {
+            return complete(args[1], "list", "world", "priority", "set", "delete", "all", "break", "add", "remove", "clear", "copy");
+        }
+
+        String subCommand = args[1].toLowerCase();
+        if (args.length == 3) {
+            switch (subCommand) {
+                case "priority":
+                case "delete":
+                case "all":
+                case "break":
+                case "add":
+                case "remove":
+                case "clear":
+                case "copy":
+                    return complete(args[2], regionNames());
+                default:
+                    return Collections.emptyList();
+            }
+        }
+
+        if (args.length == 4) {
+            switch (subCommand) {
+                case "world":
+                    return complete(args[3], Bukkit.getWorlds().stream().map(world -> world.getName()).collect(Collectors.toList()));
+                case "break":
+                    return complete(args[3], "true", "false", "unset");
+                case "add":
+                case "remove":
+                    return complete(args[3], plugin.getPresetManager().getPresets().keySet());
+                case "copy":
+                    return complete(args[3], regionNames());
+                default:
+                    return Collections.emptyList();
+            }
+        }
+
+        return Collections.emptyList();
+    }
+
+    private List<String> completeRegen(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("blockregen.regen")) {
+            return Collections.emptyList();
+        }
+
+        if (args.length < 2) {
+            return Collections.emptyList();
+        }
+
+        String previous = args[args.length - 2];
+        if (previous.equalsIgnoreCase("-p")) {
+            return complete(args[args.length - 1], plugin.getPresetManager().getPresets().keySet());
+        }
+        if (previous.equalsIgnoreCase("-r")) {
+            return complete(args[args.length - 1], regionNames());
+        }
+        if (previous.equalsIgnoreCase("-w")) {
+            return complete(args[args.length - 1], Bukkit.getWorlds().stream().map(world -> world.getName()).collect(Collectors.toList()));
+        }
+
+        return complete(args[args.length - 1], "-p", "-r", "-w");
+    }
+
+    private List<String> regionNames() {
+        return plugin.getRegionManager().getLoadedAreas().stream()
+                .map(RegenerationArea::getName)
+                .collect(Collectors.toList());
+    }
+
+    private boolean canUse(@NotNull CommandSender sender, @NotNull String subCommand) {
+        String permission;
+        switch (subCommand) {
+            case "regions":
+            case "region":
+                permission = "blockregen.region";
+                break;
+            default:
+                permission = "blockregen." + subCommand;
+                break;
+        }
+        return sender.hasPermission(permission);
+    }
+
+    private List<String> complete(@NotNull String input, @NotNull Collection<String> values) {
+        return values.stream()
+                .filter(value -> value.regionMatches(true, 0, input, 0, input.length()))
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.toList());
+    }
+
+    private List<String> complete(@NotNull String input, @NotNull String... values) {
+        return complete(input, Arrays.asList(values));
     }
 
     private void giveTools(@NotNull Player player) {

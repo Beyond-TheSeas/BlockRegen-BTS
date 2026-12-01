@@ -41,6 +41,10 @@ public class Blocks {
     }
 
     public static boolean isMultiblockCrop(XMaterial type) {
+        if (type == null) {
+            return false;
+        }
+
         switch (type) {
             case TALL_GRASS:
             case CACTUS:

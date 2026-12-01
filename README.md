@@ -1,18 +1,21 @@
-# BlockRegen - BTS (Beyond the Seas Edition)
+# BlockRegen
 
-This is a customized version of the BlockRegen Spigot plugin, specifically modified for the **Beyond the Seas** Minecraft server.
+Fork de BlockRegen (Aurorion, Wertik1206) pour Beyond the Seas. Dépôt : https://github.com/Beyond-TheSeas/BlockRegen-BTS Le plugin fait réapparaître les blocs minés selon des presets et des régions, avec des drops et des événements configurables.
 
-## Key Modifications
+Adaptations de cette copie :
 
-* **Legacy MMOItems Support**: Backported and adapted to be compatible with MMOItems v4.7.3 (Minecraft 1.12.2) by removing modern MythicLib integrations and leveraging legacy NBT tag lookups.
-* **Robust Crop Regrowth (Minecraft 1.12.2)**:
-  * Replaced unstable class-based crop state checks with direct metadata retrieval (`block.getData()`), ensuring stable matching of fully grown wheat/carrots/potatoes/beetroots.
-  * Added mandatory Spigot `state.update(true)` calls to ensure crop age (e.g., reverting to seeds) and block orientations are correctly persisted in the world.
-* **Java 8 Targeting**: Configured to compile and target Java 8 runtimes.
+- compatibilité MMOItems 4.7.3 sur Minecraft 1.12.2, sans MythicLib ;
+- repousse des cultures 1.12.2 via les métadonnées de bloc ;
+- compilation en Java 8.
 
----
+La note d'origine en anglais est dans `README.upstream.md`. Le wiki amont reste [BlockRegen](https://github.com/Wertik/BlockRegen/wiki).
 
-## Original Wiki & Documentation
+## Version
 
-For general setup and configuration options, please refer to the [original BlockRegen wiki](https://github.com/Wertik/BlockRegen/wiki).
+3.32.1-SNAPSHOT (`pom.xml`).
 
+## Dépendances
+
+Aucune dépendance obligatoire. Dépendances souples : Multiverse-Core, Residence, Vault, WorldEdit, Towny, Jobs, GriefPrevention, PlaceholderAPI, WorldGuard, Nexo, ItemsAdder, Oraxen, MythicMobs, MMOItems, EcoItems.
+
+La compilation Maven vise Spigot `1.21.11-R0.1-SNAPSHOT` dans le pom parent, avec des modules de version séparés (ancient, legacy, modern, pink). Le comportement 1.12.2 passe par le module legacy.

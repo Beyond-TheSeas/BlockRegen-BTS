@@ -95,13 +95,21 @@ public class MinecraftDropItem extends DropItem {
         if (BlockRegenPluginImpl.getInstance().getVersionManager().useCustomModelData()) {
             // Add PDC with custom model data
             if (customModelData != null) {
-                itemMeta.setCustomModelData(customModelData);
-                log.fine(() -> String.format("Setting custom model data of %d", customModelData));
+                try {
+                    itemMeta.getClass().getMethod("setCustomModelData", Integer.class).invoke(itemMeta, customModelData);
+                    log.fine(() -> String.format("Setting custom model data of %d", customModelData));
+                } catch (ReflectiveOperationException ignored) {
+                    // Custom model data is unavailable before Minecraft 1.14.
+                }
             }
         }
 
         if (itemModel != null) {
-            itemMeta.setItemModel(itemModel);
+            try {
+                itemMeta.getClass().getMethod("setItemModel", NamespacedKey.class).invoke(itemMeta, itemModel);
+            } catch (ReflectiveOperationException ignored) {
+                // Item models are unavailable before Minecraft 1.21.4.
+            }
         }
 
         itemStack.setItemMeta(itemMeta);

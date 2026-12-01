@@ -3,9 +3,9 @@ package nl.aurorion.blockregen.compatibility.material;
 import com.cryptomorin.xseries.XMaterial;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.mechanics.Mechanic;
-import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import lombok.Getter;
 import nl.aurorion.blockregen.material.BlockRegenMaterial;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,19 +25,18 @@ public class NexoMaterial implements BlockRegenMaterial {
     @Nullable
     public static Mechanic getNexoBlock(@NotNull Block block) {
         Mechanic mechanic;
-        if (!NexoBlocks.isCustomBlock(block)) {
+        if (!isCustomBlock(block)) {
             mechanic = null;
         } else {
             switch (block.getType()) {
                 case NOTE_BLOCK:
-                    mechanic = NexoBlocks.noteBlockMechanic(block);
+                    mechanic = getBlockMechanic("noteBlockMechanic", block);
                     break;
                 case TRIPWIRE:
-                    mechanic = NexoBlocks.stringMechanic(block);
+                    mechanic = getBlockMechanic("stringMechanic", block);
                     break;
-                case MUSHROOM_STEM:
                 default:
-                    mechanic = NexoBlocks.customBlockMechanic(block.getBlockData());
+                    mechanic = getCustomBlockMechanic(block);
                     break;
             }
         }
@@ -60,11 +59,50 @@ public class NexoMaterial implements BlockRegenMaterial {
 
     @Override
     public XMaterial getType() {
-        CustomBlockMechanic mechanic = NexoBlocks.customBlockMechanic(this.itemId);
-        if (mechanic == null || mechanic.getBlockData() == null) {
-            throw new IllegalArgumentException(String.format("Invalid next block: %s", this.itemId));
+        try {
+            Object mechanic = NexoBlocks.class.getMethod("customBlockMechanic", String.class).invoke(null, this.itemId);
+            if (mechanic == null) {
+                throw new IllegalArgumentException(String.format("Invalid Nexo material: %s", this.itemId));
+            }
+            Object blockData = mechanic.getClass().getMethod("getBlockData").invoke(mechanic);
+            Material material = (Material) blockData.getClass().getMethod("getMaterial").invoke(blockData);
+            return XMaterial.matchXMaterial(material);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException(String.format("Invalid Nexo material: %s", this.itemId), e);
         }
-        return XMaterial.matchXMaterial(mechanic.getBlockData().getMaterial());
+    }
+
+    @Nullable
+    private static Mechanic getCustomBlockMechanic(@NotNull Block block) {
+        try {
+            Object blockData = Block.class.getMethod("getBlockData").invoke(block);
+            for (java.lang.reflect.Method method : NexoBlocks.class.getMethods()) {
+                if (method.getName().equals("customBlockMechanic") && method.getParameterTypes().length == 1
+                        && method.getParameterTypes()[0].isInstance(blockData)) {
+                    return (Mechanic) method.invoke(null, blockData);
+                }
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // BlockData is unavailable before Minecraft 1.13.
+        }
+        return null;
+    }
+
+    private static boolean isCustomBlock(@NotNull Block block) {
+        try {
+            return (boolean) NexoBlocks.class.getMethod("isCustomBlock", Block.class).invoke(null, block);
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
+
+    @Nullable
+    private static Mechanic getBlockMechanic(@NotNull String methodName, @NotNull Block block) {
+        try {
+            return (Mechanic) NexoBlocks.class.getMethod(methodName, Block.class).invoke(null, block);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
+        }
     }
 
     @Override

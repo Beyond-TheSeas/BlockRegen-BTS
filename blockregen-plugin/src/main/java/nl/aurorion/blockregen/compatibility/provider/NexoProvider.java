@@ -1,8 +1,8 @@
 package nl.aurorion.blockregen.compatibility.provider;
 
 import com.nexomc.nexo.api.NexoBlocks;
+import com.nexomc.nexo.mechanics.Mechanic;
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import nl.aurorion.blockregen.BlockRegenPlugin;
 import nl.aurorion.blockregen.ParseException;
 import nl.aurorion.blockregen.compatibility.CompatibilityProvider;
@@ -61,11 +61,11 @@ public class NexoProvider extends CompatibilityProvider implements MaterialProvi
             return null;
         }
 
-        CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(block.getBlockData());
-        if (customBlockMechanic == null) {
+        Mechanic mechanic = NexoMaterial.getNexoBlock(block);
+        if (mechanic == null) {
             return null;
         }
-        return new NexoMaterial(customBlockMechanic.getItemID());
+        return new NexoMaterial(mechanic.getItemID());
     }
 
     @Override

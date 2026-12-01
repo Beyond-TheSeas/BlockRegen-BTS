@@ -55,7 +55,13 @@ public class PhysicsListener implements Listener {
         }
 
         // Only deny physics if the update is caused by a regenerating block.
-        RegenerationProcess process = plugin.getRegenerationManager().getProcess(event.getSourceBlock());
+        Block sourceBlock;
+        try {
+            sourceBlock = (Block) BlockPhysicsEvent.class.getMethod("getSourceBlock").invoke(event);
+        } catch (ReflectiveOperationException ignored) {
+            return;
+        }
+        RegenerationProcess process = plugin.getRegenerationManager().getProcess(sourceBlock);
         if (process == null || !process.getPreset().isDisablePhysics()) {
             return;
         }

@@ -2,11 +2,12 @@ package nl.aurorion.blockregen.compatibility.material;
 
 import com.cryptomorin.xseries.XMaterial;
 import io.th0rgal.oraxen.api.OraxenBlocks;
+import io.th0rgal.oraxen.api.OraxenItems;
+import io.th0rgal.oraxen.items.ItemBuilder;
 import io.th0rgal.oraxen.mechanics.Mechanic;
 import lombok.Getter;
 import nl.aurorion.blockregen.material.BlockRegenMaterial;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 
 import java.util.Objects;
 
@@ -22,14 +23,14 @@ public class OraxenMaterial implements BlockRegenMaterial {
 
     @Override
     public boolean check(Block block) {
-        Mechanic oraxenBlock = OraxenBlocks.getOraxenBlock(block.getLocation());
-
-        if (oraxenBlock == null) {
+        Mechanic oraxenBlock;
+        try {
+            oraxenBlock = (Mechanic) OraxenBlocks.class.getMethod("getOraxenBlock", org.bukkit.Location.class)
+                    .invoke(null, block.getLocation());
+        } catch (ReflectiveOperationException e) {
             return false;
         }
-
-        String blockId = oraxenBlock.getItemID();
-        return Objects.equals(blockId, this.oraxenId);
+        return oraxenBlock != null && Objects.equals(oraxenBlock.getItemID(), this.oraxenId);
     }
 
     @Override
@@ -39,11 +40,11 @@ public class OraxenMaterial implements BlockRegenMaterial {
 
     @Override
     public XMaterial getType() {
-        BlockData blockData = OraxenBlocks.getOraxenBlockData(this.oraxenId);
-        if (blockData == null) {
+        ItemBuilder item = OraxenItems.getItemById(this.oraxenId);
+        if (item == null) {
             throw new IllegalArgumentException(String.format("Invalid oraxen material: %s", this.oraxenId));
         }
-        return XMaterial.matchXMaterial(blockData.getMaterial());
+        return XMaterial.matchXMaterial(item.build().getType());
     }
 
     @Override
